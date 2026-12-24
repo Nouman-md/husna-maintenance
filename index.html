@@ -364,24 +364,20 @@
       const countdownEl = document.getElementById("countdown");
       const progressBar = document.getElementById("progressBar");
 
+      const fallbackEnd = Date.parse("2026-12-26T18:37:00+05:30");
+
       let totalMs;
       let targetMs;
 
       if (untilParam && !isNaN(Date.parse(untilParam))) {
         targetMs = Date.parse(untilParam);
         totalMs = Math.max(targetMs - Date.now(), 60 * 1000);
+      } else if (!isNaN(minsParam) && minsParam > 0) {
+        totalMs = minsParam * 60 * 1000;
+        targetMs = Date.now() + totalMs;
       } else {
-        const defaultMins = !isNaN(minsParam) && minsParam > 0 ? minsParam : 30;
-        totalMs = defaultMins * 60 * 1000;
-
-        const storageKey = "husna_maint_end_" + defaultMins;
-        const savedEnd = parseInt(localStorage.getItem(storageKey), 10);
-        if (savedEnd && savedEnd > Date.now()) {
-          targetMs = savedEnd;
-        } else {
-          targetMs = Date.now() + totalMs;
-          localStorage.setItem(storageKey, String(targetMs));
-        }
+        targetMs = fallbackEnd;
+        totalMs = 48 * 60 * 60 * 1000;
       }
 
       function updateTimer() {
@@ -398,9 +394,7 @@
         const secs = totalSec % 60;
 
         const pad = (n) => String(n).padStart(2, "0");
-        countdownEl.textContent = hrs > 0
-          ? ${hrs}h ${pad(mins)}m ${pad(secs)}s
-          : ${pad(mins)}m ${pad(secs)}s;
+        countdownEl.textContent = ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s;
 
         const elapsedPct = Math.min(98, Math.max(8, ((totalMs - remaining) / totalMs) * 100));
         progressBar.style.width = elapsedPct + "%";
